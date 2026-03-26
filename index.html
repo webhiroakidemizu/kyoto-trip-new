@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>京都 春の旅行しおり</title>
+
+  <!-- スマホのホーム画面に追加した際のアプリアイコンと設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="京都旅行">
+  <!-- 桜マークのアイコンを設定 -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%239f1239%22/><text x=%2250%%22 y=%2250%%22 style=%22dominant-baseline:central;text-anchor:middle;font-size:60px;%22>🌸</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%%22 y=%2250%%22 style=%22dominant-baseline:central;text-anchor:middle;font-size:80px;%22>🌸</text></svg>">
+  
+  <!-- Tailwind CSS (デザイン用) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React (動的処理用) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* スクロールバーを隠すスタイル */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 font-sans text-stone-900 pb-20">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // 旅行のスケジュールデータ
+    const tripData = [
+      {
+        id: 'day1',
+        day: '1日目',
+        date: '3/27(木)',
+        title: '到着と東寺の桜',
+        events: [
+          {
+            time: '14:00',
+            title: '京都駅到着・チェックイン',
+            desc: 'ホテルグランヴィア京都（駅直結）へ。お部屋で少し休憩し、長旅の疲れをとります。',
+            location: 'ホテルグランヴィア京都',
+          },
+          {
+            time: '15:30',
+            title: '観光：東寺（とうじ）',
+            desc: '【タクシー約5〜10分】\n境内は平坦で、有名な「五重塔」と桜の競演が見事です。砂利道ですが広く、無理に歩き回らなくても京都らしさを感じられます。',
+            location: '東寺',
+          },
+          {
+            time: '17:00',
+            title: 'ホテルへ戻る',
+            desc: 'タクシーでホテルへ戻り、夕食までお部屋でゆっくり休憩します。',
+          },
+          {
+            time: '18:00',
+            title: '夕食：京都和久傳',
+            desc: '息子様ご夫婦と合流し、京都駅直結のジェイアール京都伊勢丹内にある名店で、旬の食材を使った京都らしい懐石料理を楽しみます。',
+            location: '京都和久傳',
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        day: '2日目',
+        date: '3/28(金)',
+        title: '息子様宅訪問と音楽鑑賞',
+        events: [
+          {
+            time: '09:30',
+            title: '息子・博章様宅へ訪問',
+            desc: 'ホテルからタクシーで博章様のご自宅へ。ご家族水入らずでゆっくりとした朝の時間をお過ごしください。',
+          },
+          {
+            time: '11:00',
+            title: '移動',
+            desc: '博章様宅から昼食場所（四条烏丸エリア）へ向かいます。',
+          },
+          {
+            time: '11:30',
+            title: '昼食：じき宮ざわ',
+            desc: '名物の「焼き胡麻豆腐」をはじめ、シンプルながら滋味深い料理が評価の高い名店です。',
+            location: 'じき宮ざわ',
+          },
+          {
+            time: '13:00',
+            title: '移動（四条駅 → 北山駅）',
+            desc: 'お店から徒歩で「四条駅」へ（約5分）。地下鉄烏丸線で「北山駅」へ（約15分）。※北山駅の【1番出口】（エレベーターあり）を出るとホールは目の前です。',
+            location: '北山駅(京都)',
+          },
+          {
+            time: '13:45',
+            title: '休憩：京都府立植物園 ほか',
+            desc: '開演まで時間があるため、ホール隣の植物園（完全バリアフリー）で早咲きの桜を見るか、ホールのロビーで休憩します。',
+            location: '京都府立植物園',
+          },
+          {
+            time: '15:00',
+            title: '音楽鑑賞',
+            desc: '京都コンサートホールにて音楽を楽しみます。（18:00終演予定）',
+            location: '京都コンサートホール',
+          },
+          {
+            time: '18:15',
+            title: 'ホテルへ帰着',
+            desc: '終演後はタクシー、または地下鉄で京都駅へ。夕食はホテルのルームサービスやお弁当などで軽めに済ませます。',
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        day: '3日目',
+        date: '3/29(土)',
+        title: '清水寺と京都大学',
+        events: [
+          {
+            time: '09:00',
+            title: '観光：清水寺',
+            desc: '【タクシー約15分】\n※混雑回避のため朝一番で。運転手さんに「可能な限り上まで（茶碗坂の上の降り場など）」と伝えてください。本堂内はバリアフリールートがあります。',
+            location: '清水寺',
+          },
+          {
+            time: '10:45',
+            title: '移動',
+            desc: '【タクシー約20分】\n清水寺から東大路通を北上し、京都大学へ向かいます。',
+          },
+          {
+            time: '11:15',
+            title: '観光：京都大学（吉田キャンパス）',
+            desc: '正門を入ってすぐの「百周年時計台記念館」や立派なクスノキなど、歴史あるキャンパスの雰囲気を楽しみます。敷地は平坦で歩きやすいです。',
+            location: '京都大学 百周年時計台記念館',
+          },
+          {
+            time: '12:00',
+            title: '昼食：ラ・トゥール',
+            desc: '時計台記念館の中にある本格的なフレンチレストランです。落ち着いてお食事ができるため大変おすすめです。',
+            location: 'フレンチレストラン ラ・トゥール 京都大学',
+          },
+          {
+            time: '14:00',
+            title: 'お土産購入・帰路へ',
+            desc: 'タクシーで京都駅へ戻り、伊勢丹などでお土産を購入。その後、新幹線で帰京します。',
+          }
+        ]
+      }
+    ];
+
+    const advices = [
+      {
+        title: '清水寺での歩行について',
+        desc: '参道は急な坂と階段が続くため転倒のリスクがあります。行き帰りは必ずタクシーで「極力お寺の入り口近く」まで送迎してもらってください。'
+      },
+      {
+        title: 'タクシーの手配',
+        desc: '桜の時期は非常に道が混み、流しのタクシーも捕まりにくくなります。ホテル出発時はベルデスクで手配し、観光地からは配車アプリ（GOなど）の利用がスムーズです。'
+      },
+      {
+        title: '寒さ対策',
+        desc: '3月末の京都は、夕方の帰り道やお寺のお堂（板張り）は底冷えします。脱ぎ着しやすい上着や、厚手の靴下をご準備ください。'
+      }
+    ];
+
+    // イベントカードコンポーネント
+    const EventCard = ({ event }) => {
+      const [showMap, setShowMap] = useState(false);
+
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-stone-100 p-4 mb-4 relative overflow-hidden">
+          <div className="flex items-start gap-3">
+            {/* 時間表示 */}
+            <div className="flex flex-col items-center mt-1">
+              <div className="bg-rose-100 text-rose-800 text-xs font-bold px-2 py-1 rounded-full mb-1">
+                {event.time}
+              </div>
+              <div className="w-px h-full bg-stone-200 min-h-[40px]"></div>
+            </div>
+
+            {/* コンテンツ */}
+            <div className="flex-1 pb-2">
+              <h3 className="text-lg font-bold text-stone-800 mb-1 leading-tight">{event.title}</h3>
+              <p className="text-stone-600 text-sm whitespace-pre-wrap leading-relaxed mb-3">
+                {event.desc}
+              </p>
+
+              {/* 地図ボタン */}
+              {event.location && (
+                <div className="mt-2">
+                  <button 
+                    onClick={() => setShowMap(!showMap)}
+                    className="flex items-center gap-1 text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg active:bg-blue-100 transition-colors"
+                  >
+                    📍 {showMap ? '地図を閉じる' : '地図を見る'}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 地図エリア */}
+          {showMap && event.location && (
+            <div className="mt-2 pt-2 border-t border-stone-100 fade-in">
+              <div className="w-full h-48 bg-stone-100 rounded-lg overflow-hidden">
+                <iframe
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(event.location)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                ></iframe>
+              </div>
+              <div className="mt-2 text-right">
+                 <a 
+                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`}
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800"
+                 >
+                   🧭 Googleマップアプリで開く
+                 </a>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // メインアプリコンポーネント
+    const App = () => {
+      const [activeTab, setActiveTab] = useState('day1');
+
+      return (
+        <div className="max-w-md mx-auto shadow-xl min-h-screen relative bg-stone-50">
+          
+          {/* ヘッダー */}
+          <header className="bg-rose-800 text-white p-4 sticky top-0 z-10 shadow-md">
+            <h1 className="text-xl font-bold flex items-center gap-2">
+              <span className="text-2xl">🌸</span> 京都 春の旅行しおり
+            </h1>
+            <p className="text-rose-100 text-sm mt-1 flex items-center gap-1">
+              📅 3月27日〜3月29日 (2泊3日)
+            </p>
+          </header>
+
+          {/* タブナビゲーション */}
+          <div className="flex bg-white shadow-sm sticky top-[72px] z-10 overflow-x-auto hide-scrollbar">
+            {tripData.map((day) => (
+              <button
+                key={day.id}
+                onClick={() => setActiveTab(day.id)}
+                className={`flex-1 min-w-[80px] py-3 text-sm font-bold text-center border-b-2 transition-colors ${
+                  activeTab === day.id 
+                    ? 'border-rose-600 text-rose-700' 
+                    : 'border-transparent text-stone-500 hover:bg-stone-50'
+                }`}
+              >
+                <div className="text-xs font-normal mb-0.5">{day.date}</div>
+                {day.day}
+              </button>
+            ))}
+            <button
+              onClick={() => setActiveTab('advice')}
+              className={`flex-1 min-w-[80px] py-3 text-sm font-bold text-center border-b-2 transition-colors ${
+                activeTab === 'advice' 
+                  ? 'border-blue-600 text-blue-700' 
+                  : 'border-transparent text-stone-500 hover:bg-stone-50'
+              }`}
+            >
+              <div className="text-xs font-normal mb-0.5">旅の</div>
+              ヒント
+            </button>
+          </div>
+
+          {/* メインコンテンツ */}
+          <main className="p-4">
+            
+            {/* 日程パネル */}
+            {tripData.map((day) => (
+              activeTab === day.id && (
+                <div key={day.id} className="fade-in">
+                  <div className="mb-4">
+                    <h2 className="text-xl font-bold text-stone-800 border-l-4 border-rose-600 pl-3">
+                      {day.title}
+                    </h2>
+                  </div>
+                  <div className="space-y-2">
+                    {day.events.map((event, index) => (
+                      <EventCard key={index} event={event} />
+                    ))}
+                  </div>
+                </div>
+              )
+            ))}
+
+            {/* 旅のアドバイスパネル */}
+            {activeTab === 'advice' && (
+              <div className="fade-in">
+                 <div className="mb-4">
+                    <h2 className="text-xl font-bold text-stone-800 border-l-4 border-blue-600 pl-3 flex items-center gap-2">
+                      💡 快適に過ごすために
+                    </h2>
+                  </div>
+                  <div className="space-y-4 mt-4">
+                    {advices.map((advice, index) => (
+                      <div key={index} className="bg-blue-50/50 border border-blue-100 p-4 rounded-xl">
+                        <h3 className="font-bold text-blue-900 flex items-center gap-2 mb-2">
+                          ✅ {advice.title}
+                        </h3>
+                        <p className="text-stone-700 text-sm leading-relaxed">
+                          {advice.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+              </div>
+            )}
+
+          </main>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
